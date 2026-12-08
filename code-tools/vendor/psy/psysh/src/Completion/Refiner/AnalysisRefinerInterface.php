@@ -1,0 +1,26 @@
+<?php
+
+/*
+ * This file is part of Psy Shell.
+ *
+ * (c) 2012-2026 Justin Hileman
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+namespace Easy_MCP_AI_Code_Tools\Vendor\Psy\Completion\Refiner;
+
+use Easy_MCP_AI_Code_Tools\Vendor\Psy\Completion\AnalysisResult;
+/**
+ * Narrows parser output into a more useful completion lane.
+ *
+ * Refiners handle context decisions that depend on more than the parser's
+ * immediate syntactic view of the input.
+ */
+interface AnalysisRefinerInterface
+{
+    /**
+     * Refine the analysis result before sources are queried.
+     */
+    public function refine(AnalysisResult $analysis): AnalysisResult;
+}
