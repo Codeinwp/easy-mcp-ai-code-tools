@@ -30,6 +30,8 @@ final class Hook_Job {
 
     private $previous_user = null;
 
+    private $wpcode_cache_armed = false;
+
     private function __construct( string $id, array $job ) {
         $this->id  = $id;
         $this->job = $job;
@@ -79,6 +81,7 @@ final class Hook_Job {
         \add_action( $job['hook'], array( $run, 'run' ), PHP_INT_MIN );
         \add_action( 'shutdown', array( $run, 'restore_user' ), PHP_INT_MIN, 0 );
         \add_action( 'shutdown', array( $run, 'answer_unfinished' ), PHP_INT_MAX, 0 );
+        \add_action( 'shutdown', array( $run, 'release_wpcode_cache' ), PHP_INT_MAX, 0 );
     }
 
     public static function has_fired( string $hook ): bool {
@@ -174,6 +177,10 @@ final class Hook_Job {
             );
         }
         $this->previous_user = \get_current_user_id();
+        if ( function_exists( 'wpcode_get_snippet' ) && class_exists( \Easy_MCP_AI\Compat\Wpcode_Cache::class ) ) {
+            \Easy_MCP_AI\Compat\Wpcode_Cache::arm();
+            $this->wpcode_cache_armed = true;
+        }
         try {
             \wp_set_current_user( $this->job['user'] );
             return array(
@@ -187,7 +194,16 @@ final class Hook_Job {
             );
         } finally {
             $this->restore_user();
+            $this->release_wpcode_cache();
         }
+    }
+
+    public function release_wpcode_cache(): void {
+        if ( ! $this->wpcode_cache_armed ) {
+            return;
+        }
+        \Easy_MCP_AI\Compat\Wpcode_Cache::release();
+        $this->wpcode_cache_armed = false;
     }
 
     private function answer( array $answer ): void {
