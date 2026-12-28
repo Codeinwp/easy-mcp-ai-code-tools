@@ -14,12 +14,13 @@ final class Plugin {
     const UNAVAILABLE_ACTION = 'easy_mcp_ai_privileged_tool_unavailable';
 
     const TOOLS = array(
-        'wp_privileged_sql_run'           => Tools\Sql_Run::class,
-        'wp_privileged_execute_php_run'   => Tools\Execute_Php_Run::class,
-        'wp_privileged_files_write_apply' => Tools\Files_Write_Apply::class,
+        'wp_privileged_sql_run'                => Tools\Sql_Run::class,
+        'wp_privileged_execute_php_run'        => Tools\Execute_Php_Run::class,
+        'wp_privileged_files_write_apply'      => Tools\Files_Write_Apply::class,
+        'wp_privileged_files_write_debug_mode' => Tools\Files_Write_Debug_Mode::class,
     );
 
-    const TOOL_NAMES = array( 'wp_privileged_sql_run', 'wp_privileged_execute_php_run', 'wp_privileged_files_write_apply' );
+    const TOOL_NAMES = array( 'wp_privileged_sql_run', 'wp_privileged_execute_php_run', 'wp_privileged_files_write_apply', 'wp_privileged_files_write_debug_mode' );
 
     const BIND_ACTION = 'easy_mcp_ai_code_tools_bind';
 
@@ -48,6 +49,7 @@ final class Plugin {
         \add_action( 'admin_post_' . self::BIND_ACTION, array( __CLASS__, 'handle_bind' ) );
 
         Php\Hook_Job::attach_from_request();
+        Files\Debug_Probe::answer_from_request();
 
         if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\\WP_CLI' ) ) {
             \WP_CLI::add_command( 'easy-mcp-ai-code-tools', Cli::class );

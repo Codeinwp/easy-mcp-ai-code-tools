@@ -211,7 +211,7 @@ final class Hook_Job {
         \set_transient( self::RESULT_TRANSIENT . $this->id, $answer, self::TTL );
     }
 
-    private static function fresh( string $name ) {
+    public static function fresh( string $name ) {
         if ( \wp_using_ext_object_cache() ) {
             return \wp_cache_get( $name, 'transient', true );
         }

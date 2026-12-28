@@ -43,6 +43,25 @@ final class Disk {
         self::forget( $abs );
     }
 
+    public static function make_dir( string $abs ): void {
+        // phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- plain file calls on purpose (WP_Filesystem may be FTP); warnings name server paths.
+        clearstatcache( true, dirname( $abs ) );
+        $parent = @fileperms( dirname( $abs ) );
+        if ( ! @mkdir( $abs ) ) {
+            throw new \RuntimeException( 'A folder the path needs could not be created by the web server, so nothing was changed. Check the permissions of the folder it goes in.' );
+        }
+        clearstatcache( true, $abs );
+        if ( false !== $parent && ( @fileperms( $abs ) & 0777 ) !== ( $parent & 0777 ) ) {
+            @chmod( $abs, $parent & 0777 );
+        }
+        // phpcs:enable
+    }
+
+    public static function remove_dir( string $abs ): void {
+        @rmdir( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- the warning names server paths.
+        clearstatcache( true, $abs );
+    }
+
     public static function remove( string $abs ): void {
         @unlink( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink -- the warning names server paths.
         self::forget( $abs );

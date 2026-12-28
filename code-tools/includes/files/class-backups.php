@@ -81,7 +81,7 @@ final class Backups {
         return self::get( $rel ) === $copy;
     }
 
-    public static function claim( string $rel ): ?string {
+    public static function claim( string $rel, string $named = '' ): ?string {
         global $wpdb;
         $table = self::claims_table();
         $name  = self::claim_name( $rel );
@@ -89,7 +89,7 @@ final class Backups {
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the options API stores a name with an upsert, which lets two calls both win; the table name is wpdb's own.
         $inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$table} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, $mine ) );
         if ( false === $inserted ) {
-            throw new \RuntimeException( sprintf( 'The database did not accept the row that keeps "%s" to one call at a time, so nothing was written.', $rel ) );
+            throw new \RuntimeException( sprintf( 'The database did not accept the row that keeps %s to one call at a time, so nothing was written.', '' === $named ? '"' . $rel . '"' : $named ) );
         }
         if ( 1 === (int) $inserted ) {
             return $mine;
@@ -109,7 +109,7 @@ final class Backups {
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE option_name = %s AND option_value = %s", self::claim_name( $rel ), $claim ) );
     }
 
-    private static function claim_name( string $rel ): string {
+    public static function claim_name( string $rel ): string {
         $folded = extension_loaded( 'mbstring' ) ? mb_convert_case( $rel, MB_CASE_FOLD, 'UTF-8' ) : strtolower( $rel );
         return self::PREFIX . 'claim_' . hash( 'sha256', $folded );
     }

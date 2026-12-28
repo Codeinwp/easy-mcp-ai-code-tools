@@ -3,7 +3,7 @@
  * Plugin Name: Easy MCP AI Code Tools
  * Requires Plugins: easy-mcp-ai
  * Description: An add-on for Easy MCP AI, for staging, development and local sites: lets a connected AI run PHP, run SQL and write files, behind Easy MCP AI's approval, audit log and change history. Every tool is off until an administrator switches it on.
- * Version:     2.8.0
+ * Version:     2.9.0
  * Requires License: yes
  * WordPress Available: no
  * Signed Updates: yes

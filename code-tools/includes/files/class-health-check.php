@@ -16,9 +16,9 @@ class Health_Check {
         '/^(?:PHP )?(?:Fatal|Parse) error: .+ in .+(?::\d+| on line \d+)$/m' => 'a PHP fatal error',
     );
 
-    public function run(): array {
+    public function run( array $query = array() ): array {
         try {
-            $response = $this->request( \add_query_arg( array( 'easy_mcp_ai_code_tools_check' => bin2hex( random_bytes( 6 ) ) ), \home_url( '/' ) ) );
+            $response = $this->request( \add_query_arg( array_merge( $query, array( 'easy_mcp_ai_code_tools_check' => bin2hex( random_bytes( 6 ) ) ) ), \home_url( '/' ) ) );
         } catch ( \Throwable $e ) {
             return self::outcome( 'unchecked', 'the site could not request its own front page (' . $e->getMessage() . ')' );
         }
