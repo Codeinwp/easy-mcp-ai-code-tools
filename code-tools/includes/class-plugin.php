@@ -50,6 +50,7 @@ final class Plugin {
 
         Php\Hook_Job::attach_from_request();
         Files\Debug_Probe::answer_from_request();
+        Yoast_Permalink_Cleanup::register();
 
         if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\\WP_CLI' ) ) {
             \WP_CLI::add_command( 'easy-mcp-ai-code-tools', Cli::class );

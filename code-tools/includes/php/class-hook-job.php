@@ -1,6 +1,8 @@
 <?php
 namespace Easy_MCP_AI_Code_Tools\Php;
 
+use Easy_MCP_AI_Code_Tools\Yoast_Permalink_Cleanup;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -78,6 +80,7 @@ final class Hook_Job {
             return;
         }
         \add_filter( 'redirect_canonical', '__return_false', PHP_INT_MAX );
+        Yoast_Permalink_Cleanup::keep_this_url();
         \add_action( $job['hook'], array( $run, 'run' ), PHP_INT_MIN );
         \add_action( 'shutdown', array( $run, 'restore_user' ), PHP_INT_MIN, 0 );
         \add_action( 'shutdown', array( $run, 'answer_unfinished' ), PHP_INT_MAX, 0 );

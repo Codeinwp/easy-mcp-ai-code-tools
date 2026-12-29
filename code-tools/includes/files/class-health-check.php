@@ -9,6 +9,8 @@ class Health_Check {
 
     const TIMEOUT = 10;
 
+    const QUERY_ARG = 'easy_mcp_ai_code_tools_check';
+
     const MARKERS = array(
         '/class="wp-die-message"/'                                             => 'WordPress\'s critical-error page',
         '/There has been a critical error on this website/'                    => 'WordPress\'s critical-error page',
@@ -18,7 +20,7 @@ class Health_Check {
 
     public function run( array $query = array() ): array {
         try {
-            $response = $this->request( \add_query_arg( array_merge( $query, array( 'easy_mcp_ai_code_tools_check' => bin2hex( random_bytes( 6 ) ) ) ), \home_url( '/' ) ) );
+            $response = $this->request( \add_query_arg( array_merge( $query, array( self::QUERY_ARG => bin2hex( random_bytes( 6 ) ) ) ), \home_url( '/' ) ) );
         } catch ( \Throwable $e ) {
             return self::outcome( 'unchecked', 'the site could not request its own front page (' . $e->getMessage() . ')' );
         }
